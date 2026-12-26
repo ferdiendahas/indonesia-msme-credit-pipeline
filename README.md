@@ -3,6 +3,8 @@
 Pipeline data kredit UMKM di Indonesia: angka bulanan dari Portal Data OJK ditarik otomatis, diolah jadi
 star schema, dicocokin lagi ke total OJK, lalu ditampilin per provinsi, sektor, dan kelompok bank.
 
+**[Buka dashboard](https://ferdiendahas.github.io/indonesia-msme-credit-pipeline/)**, update otomatis tiap Senin.
+
 ![Dashboard Pantau Kredit UMKM](docs/dashboard.png)
 
 ## Temuan
@@ -89,6 +91,7 @@ cd dbt && dbt build --target bigquery
 ```
 
 PostgreSQL tetap yang utama, karena di BigQuery gratisan (sandbox) tabel kehapus setelah 60 hari.
+Jalanin ulang dua perintah terakhir sebelum itu buat mundurin tanggalnya.
 
 ## Batasan
 

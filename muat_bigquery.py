@@ -7,13 +7,15 @@ Cara pakai:
     cd dbt && dbt build --target bigquery
 
 Model dbt-nya sama persis dengan yang di PostgreSQL. Di BigQuery gratisan (sandbox),
-tabel kehapus sendiri setelah 60 hari. Kalau itu kejadian, tinggal jalanin ulang.
+tabel kehapus sendiri setelah 60 hari. Jalanin ulang dua perintah terakhir sebelum itu
+buat mundurin tanggalnya. Kalau telanjur kehapus, perintahnya sama aja.
 """
 
 import csv
 import gzip
 import os
 import tempfile
+from datetime import datetime, timedelta, timezone
 
 from google.cloud import bigquery
 
@@ -52,7 +54,12 @@ def muat(klien, nama, berkas):
         kerja.result()
     if kerja.output_rows != n:
         raise SystemExit(f"mentah.{nama}: dikirim {n:,} baris, tapi yang masuk {kerja.output_rows:,}")
-    print(f"BigQuery mentah.{nama}: {n:,} baris")
+    # Ngisi ulang tabel nggak otomatis mundurin tanggal hapusnya, jadi diatur sendiri.
+    tabel = klien.get_table(f"{klien.project}.mentah.{nama}")
+    if tabel.expires:
+        tabel.expires = datetime.now(timezone.utc) + timedelta(days=59)   # batas sandbox 60 hari
+        klien.update_table(tabel, ["expires"])
+    print(f"BigQuery mentah.{nama}: {n:,} baris" + (f", aman sampai {tabel.expires:%d-%m-%Y}" if tabel.expires else ""))
 
 
 def main():
