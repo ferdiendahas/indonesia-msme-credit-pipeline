@@ -90,6 +90,14 @@ def cari_total():
     return {b[0]: sel[i] for i, b in enumerate(baris) if i in sel}
 
 
+def total_tersimpan():
+    berkas = FOLDER_MENTAH / "total.csv.gz"
+    if not berkas.exists():
+        return {}
+    with gzip.open(berkas, "rt", newline="", encoding="utf-8") as f:
+        return {b["bulan"]: b["nilai"] for b in csv.DictReader(f)}
+
+
 def ambil_bulan(bulan):
     if not re.fullmatch(r"\d{4}-\d{2}", bulan):
         sys.exit(f"Bulan aneh dari portal: {bulan!r}")
@@ -126,7 +134,8 @@ def main():
     with ThreadPoolExecutor(2) as kolam:
         list(kolam.map(ambil_bulan, perlu))
     # Totalnya ditulis terakhir, jadi selalu cocok dengan file yang udah lengkap.
-    simpan(FOLDER_MENTAH / "total.csv.gz", ["bulan", "nilai"], sorted(total.items()))
+    # Kalau suatu saat OJK ngebuang bulan lama, file dan total yang udah kita punya tetap dipakai.
+    simpan(FOLDER_MENTAH / "total.csv.gz", ["bulan", "nilai"], sorted({**total_tersimpan(), **total}.items()))
 
 
 if __name__ == "__main__":

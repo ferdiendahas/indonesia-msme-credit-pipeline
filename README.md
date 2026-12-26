@@ -60,6 +60,22 @@ cd dashboard && npm install && npm run dev
 
 Test: `python -m unittest discover tests`, `dbt build` di folder `dbt`, dan `npm test` di folder `dashboard`.
 
+## Backup
+
+Data mentahnya disimpan di beberapa tempat, jadi kalau satu hilang bisa dibangun lagi dari yang lain:
+
+- **GitHub Releases** (backup utama): tiap Senin, setelah semua test lolos, semua file bulanan disimpan sebagai satu arsip. Satu Release per bulan data, yang lama nggak dihapus.
+- **Laptop**: folder `data/mentah` dan PostgreSQL.
+- **BigQuery**: salinan buat dipakai query, bukan backup.
+
+Kalau OJK suatu saat ngebuang bulan lama dari portalnya, bulan itu tetap ada di sini. Mulihin data yang hilang:
+
+```bash
+python pulihin_data.py      # cuma ngisi file yang nggak ada
+python muat_postgres.py
+cd dbt && dbt build
+```
+
 ## Salinan di BigQuery (opsional)
 
 Model dan test dbt-nya sama persis, cuma target-nya yang beda.

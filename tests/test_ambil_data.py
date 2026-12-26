@@ -2,12 +2,15 @@
 
 import csv
 import gzip
+import io
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 import ambil_data
+import pulihin_data
 
 NS = 'xmlns="urn:schemas-microsoft-com:xml-analysis:mddataset"'
 
@@ -53,6 +56,31 @@ class TestAmbil(unittest.TestCase):
                 (Path(f) / f"kredit_{b}.csv.gz").touch()
             ambil_data.main()
         self.assertEqual(sorted(p.args[0] for p in ambil.call_args_list), ["2026-02", "2026-04", "2026-05", "2026-06"])
+
+    def test_bulan_yang_dibuang_ojk_nggak_ikut_hilang(self):
+        with tempfile.TemporaryDirectory() as f, mock.patch.object(ambil_data, "FOLDER_MENTAH", Path(f)), \
+                mock.patch.object(ambil_data.sys, "argv", ["ambil_data.py"]), \
+                mock.patch.object(ambil_data, "ambil_bulan"):
+            for jawaban_ojk in ({"2023-01": "5", "2023-02": "6"}, {"2023-02": "7", "2023-03": "8"}):
+                with mock.patch.object(ambil_data, "cari_total", return_value=jawaban_ojk):
+                    ambil_data.main()
+            self.assertEqual(ambil_data.total_tersimpan(), {"2023-01": "5", "2023-02": "7", "2023-03": "8"})
+
+
+class TestPulihin(unittest.TestCase):
+    def test_cuma_ngisi_file_yang_hilang(self):
+        with tempfile.TemporaryDirectory() as f, mock.patch.object(pulihin_data, "FOLDER_MENTAH", Path(f) / "mentah"):
+            isi = io.BytesIO()
+            with tarfile.open(fileobj=isi, mode="w:gz") as t:
+                for nama in ("kredit_2023-01.csv.gz", "kredit_2023-02.csv.gz", "../jahat.csv.gz"):
+                    info = tarfile.TarInfo(nama)
+                    info.size = 6
+                    t.addfile(info, io.BytesIO(b"backup"))
+            (Path(f) / "mentah").mkdir()
+            (Path(f) / "mentah" / "kredit_2023-01.csv.gz").write_bytes(b"baru")
+            self.assertEqual(pulihin_data.pulihin(isi.getvalue()), ["kredit_2023-02.csv.gz"])
+            self.assertEqual((Path(f) / "mentah" / "kredit_2023-01.csv.gz").read_bytes(), b"baru")
+            self.assertFalse((Path(f) / "jahat.csv.gz").exists())
 
 
 if __name__ == "__main__":

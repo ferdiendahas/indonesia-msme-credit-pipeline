@@ -19,6 +19,8 @@ concurrency:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write          # buat nyimpen backup di Releases
     timeout-minutes: 45
     services:
       postgres:
@@ -41,14 +43,22 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover tests
 
-      # File bulanan disimpan antar-run, jadi yang ditarik dari OJK cuma bulan baru dan 3 bulan terakhir.
-      - uses: actions/cache@v4
-        with:
-          path: data/mentah
-          key: ojk-${{ hashFiles('ambil_data.py') }}-${{ github.run_id }}
-          restore-keys: ojk-${{ hashFiles('ambil_data.py') }}-
-
+      # Mulai dari backup terakhir, jadi yang ditarik dari OJK cuma bulan baru dan 3 bulan terakhir.
+      - run: python pulihin_data.py
       - run: ./perbarui.sh
+
+      # Sampai sini berarti semua test lolos, jadi datanya layak disimpan.
+      # Satu Release per bulan data. Release lama nggak pernah dihapus.
+      - name: Backup data mentah ke GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf data-mentah.tar.gz -C data/mentah $(cd data/mentah && ls *.csv.gz)
+          bulan=$(ls data/mentah/kredit_*.csv.gz | tail -1 | grep -oE '[0-9]{4}-[0-9]{2}')
+          gh release view "data-$bulan" >/dev/null 2>&1 || gh release create "data-$bulan" \
+            --title "Data mentah sampai $bulan" --notes "Backup otomatis data Portal OJK. Cara mulihin ada di README."
+          gh release upload "data-$bulan" data-mentah.tar.gz --clobber
+
       - name: Bikin dashboard
         working-directory: dashboard
         run: npm ci && npm test && npm run build
