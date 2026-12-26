@@ -1,0 +1,10 @@
+models:
+  - name: npl_bulanan
+    description: Kredit dan NPL per bulan dari lima sudut
+    columns:
+      - {name: kelompok, data_tests: [not_null]}
+      - {name: nama, data_tests: [not_null]}
+  - name: perubahan_setahun
+    description: Bulan terakhir dibanding setahun sebelumnya
+    columns:
+      - {name: persen_npl_lalu, data_tests: [not_null]}

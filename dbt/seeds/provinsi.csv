@@ -1,0 +1,37 @@
+nama_ojk,kode,provinsi,pulau
+Aceh,AC,Aceh,Sumatera
+Sumatera Utara,SU,Sumatera Utara,Sumatera
+Sumatera Barat,SB,Sumatera Barat,Sumatera
+Riau,RI,Riau,Sumatera
+Kepulauan Riau,KR,Kepulauan Riau,Sumatera
+Jambi,JA,Jambi,Sumatera
+Sumatera Selatan,SS,Sumatera Selatan,Sumatera
+Bangka Belitung,BB,Bangka Belitung,Sumatera
+Bengkulu,BE,Bengkulu,Sumatera
+Lampung,LA,Lampung,Sumatera
+Banten,BT,Banten,Jawa
+DKI Jakarta,JK,DKI Jakarta,Jawa
+Jawa Barat,JB,Jawa Barat,Jawa
+Jawa Tengah,JT,Jawa Tengah,Jawa
+D.I Yogyakarta,YO,DI Yogyakarta,Jawa
+Jawa Timur,JI,Jawa Timur,Jawa
+Bali,BA,Bali,Bali dan Nusa Tenggara
+Nusa Tenggara Barat,NB,Nusa Tenggara Barat,Bali dan Nusa Tenggara
+Nusa Tenggara Timur,NT,Nusa Tenggara Timur,Bali dan Nusa Tenggara
+Kalimantan Barat,KB,Kalimantan Barat,Kalimantan
+Kalimantan Tengah,KT,Kalimantan Tengah,Kalimantan
+Kalimantan Selatan,KS,Kalimantan Selatan,Kalimantan
+Kalimantan Timur,KI,Kalimantan Timur,Kalimantan
+Kalimantan Utara,KU,Kalimantan Utara,Kalimantan
+Sulawesi Utara,SA,Sulawesi Utara,Sulawesi
+Gorontalo,GO,Gorontalo,Sulawesi
+Sulawesi Tengah,ST,Sulawesi Tengah,Sulawesi
+Sulawesi Barat,SR,Sulawesi Barat,Sulawesi
+Sulawesi Selatan,SN,Sulawesi Selatan,Sulawesi
+Sulawesi Tenggara,SG,Sulawesi Tenggara,Sulawesi
+Maluku,MA,Maluku,Maluku dan Papua
+Maluku Utara,MU,Maluku Utara,Maluku dan Papua
+Papua Barat,PB,Papua Barat,Maluku dan Papua
+Papua,PA,Papua,Maluku dan Papua
+Lainnya,XX,Luar negeri dan lainnya,Lainnya
+Unknown,XU,Nggak tercatat,Lainnya

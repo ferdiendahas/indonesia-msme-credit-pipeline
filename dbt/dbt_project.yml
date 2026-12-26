@@ -1,0 +1,27 @@
+name: kredit_umkm
+version: "2.0.0"
+profile: kredit_umkm
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  kredit_umkm:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+    analisis:
+      +materialized: table
+
+seeds:
+  kredit_umkm:
+    sektor:
+      +column_types:
+        # tanpa ini, "001" dibaca sebagai angka 1
+        kode: "{{ 'string' if target.type == 'bigquery' else 'varchar(3)' }}"

@@ -1,0 +1,23 @@
+# Koneksi database. Password dibaca dari environment, nggak ditulis di sini.
+kredit_umkm:
+  target: "{{ env_var('DBT_TARGET', 'lokal') }}"
+  outputs:
+    lokal:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: 5432
+      user: "{{ env_var('PGUSER', env_var('USER', 'postgres')) }}"
+      password: "{{ env_var('PGPASSWORD', '') }}"
+      dbname: "{{ env_var('NAMA_DB', 'kredit_umkm_id') }}"
+      schema: analitik
+      threads: 4
+
+    # Salinan di cloud. Loginnya lewat "gcloud auth application-default login", jadi nggak ada kunci di sini.
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', '') }}"
+      dataset: analitik
+      location: "{{ env_var('BQ_LOKASI', 'asia-southeast2') }}"   # Jakarta
+      threads: 4
+      maximum_bytes_billed: 1000000000   # query yang baca lebih dari 1 GB ditolak

@@ -1,0 +1,25 @@
+sources:
+  - name: mentah
+    description: Jawaban Portal Data OJK apa adanya, semua kolom TEXT.
+    schema: mentah
+    tables:
+      - name: kredit
+      - name: total
+        description: Total kredit UMKM per bulan yang ditanya terpisah ke OJK, buat pencocokan
+
+models:
+  - name: stg_kredit
+    description: Tipe data udah benar, label OJK udah dirapihin
+    columns:
+      - {name: bulan, data_tests: [not_null]}
+      - {name: nilai, data_tests: [not_null]}
+      - name: kualitas
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+      - name: ukuran_usaha
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Mikro, Kecil, Menengah]}

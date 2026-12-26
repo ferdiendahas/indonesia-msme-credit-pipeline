@@ -1,0 +1,66 @@
+name: Update mingguan
+
+on:
+  schedule:
+    - cron: "17 1 * * 1"      # Senin 08.17 WIB. OJK nerbitin data sebulan sekali.
+  workflow_dispatch:          # bisa dijalanin manual dari tab Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-mingguan
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust   # database sementara, hilang setelah selesai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: dashboard/package-lock.json }
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover tests
+
+      # File bulanan disimpan antar-run, jadi yang ditarik dari OJK cuma bulan baru dan 3 bulan terakhir.
+      - uses: actions/cache@v4
+        with:
+          path: data/mentah
+          key: ojk-${{ hashFiles('ambil_data.py') }}-${{ github.run_id }}
+          restore-keys: ojk-${{ hashFiles('ambil_data.py') }}-
+
+      - run: ./perbarui.sh
+      - name: Bikin dashboard
+        working-directory: dashboard
+        run: npm ci && npm test && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dashboard/dist }
+
+  terbit:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

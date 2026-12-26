@@ -1,0 +1,34 @@
+models:
+  - name: dim_provinsi
+    description: 34 provinsi versi OJK, plus luar negeri dan yang nggak tercatat
+    columns:
+      - {name: provinsi_id, data_tests: [unique, not_null]}
+      - {name: nama_ojk, data_tests: [unique, not_null]}
+  - name: dim_sektor
+    description: Sektor ekonomi (lapangan usaha)
+    columns:
+      - {name: sektor_id, data_tests: [unique, not_null]}
+  - name: dim_kelompok_bank
+    description: Bank BUMN, bank daerah, bank swasta, cabang bank asing
+    columns:
+      - {name: kelompok_bank_id, data_tests: [unique, not_null]}
+  - name: fakta_kredit
+    description: Sisa kredit UMKM di akhir bulan, dalam rupiah
+    columns:
+      - {name: nilai, data_tests: [not_null]}
+      - name: provinsi_id
+        description: Kosong berarti OJK pakai nama provinsi yang belum ada di seed
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_provinsi'), field: provinsi_id}
+      - name: sektor_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_sektor'), field: sektor_id}
+      - name: kelompok_bank_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_kelompok_bank'), field: kelompok_bank_id}

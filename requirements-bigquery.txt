@@ -1,0 +1,4 @@
+# Cuma dibutuhin kalau mau ngisi salinan di BigQuery.
+-r requirements.txt
+dbt-bigquery==1.12.5
+google-cloud-bigquery==3.47.2
